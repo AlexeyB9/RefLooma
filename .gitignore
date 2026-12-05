@@ -1,0 +1,15 @@
+.venv/
+.models/
+.runtime/
+node_modules/
+dist/
+__pycache__/
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.onnx
+*.gguf
+*.part
+*.log
+.impeccable/review/
