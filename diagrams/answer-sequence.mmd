@@ -1,0 +1,23 @@
+sequenceDiagram
+    actor User as Разработчик
+    participant UI as React
+    participant API as FastAPI
+    participant Index as SQLite и E5
+    participant Qwen as Qwen
+    participant Cloud as Supabase
+    User->>UI: Вводит вопрос и выбирает версию
+    UI->>API: POST /api/ask
+    API->>Index: Отбор по версии и поиск фрагментов
+    Index-->>API: Ранжированный список фрагментов
+    alt Подходящие источники найдены
+        API->>Qwen: Вопрос и найденные фрагменты
+        Qwen-->>API: Ответ и номера источников
+        API-->>UI: Проверенный формат ответа и фрагменты
+        UI-->>User: Текст и номера источников
+        opt Пользователь вошёл и нажал «Сохранить»
+            UI->>Cloud: Записать ответ с токеном сеанса
+            Cloud-->>UI: Результат сохранения по политике RLS
+        end
+    else Сведений недостаточно
+        API-->>UI: Сообщение о нехватке источников
+    end

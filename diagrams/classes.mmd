@@ -1,0 +1,38 @@
+classDiagram
+direction LR
+class Document {
+  +TEXT id
+  +TEXT title
+  +TEXT product
+  +TEXT version
+  +TEXT url
+  +TEXT tags
+  +TEXT body
+  +TEXT updated_at
+}
+class Fragment {
+  +INTEGER id
+  +TEXT document_id
+  +INTEGER position
+  +TEXT excerpt
+  +TEXT search_text
+  +BLOB embedding
+}
+class Account {
+  +UUID id
+  +TEXT email
+}
+class SavedAnswer {
+  +UUID id
+  +UUID user_id
+  +TEXT question
+  +TEXT answer
+  +JSONB sources
+  +TEXT mode
+  +TIMESTAMPTZ created_at
+}
+Document "1" *-- "1..*" Fragment : содержит
+Account "1" -- "0..*" SavedAnswer : владеет
+note for Document "SQLite"
+note for Account "Supabase Auth"
+note for SavedAnswer "Supabase PostgreSQL"
