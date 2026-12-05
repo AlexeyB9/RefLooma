@@ -8,7 +8,7 @@ import App from './App.jsx'
 import './styles.css'
 
 const root = createRoot(document.getElementById('root'))
-root.render(<main className="boot" role="status">Открываем «Свод»…</main>)
+root.render(<main className="boot" role="status">Открываем RefLooma…</main>)
 
 async function connectCloud() {
   const { cloud } = await api('/config', { signal: AbortSignal.timeout(4000) })

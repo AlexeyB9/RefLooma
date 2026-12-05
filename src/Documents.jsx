@@ -45,7 +45,7 @@ export function Library() {
 
   return <>
     <div className="page-heading heading-with-action">
-      <div><h1>Документы</h1><p>Локальный корпус, по которому «Свод» подбирает источники.</p></div>
+      <div><h1>Документы</h1><p>Локальный корпус, по которому RefLooma подбирает источники.</p></div>
       <Link to="/documents/new" className="button primary"><Plus size={17} />Добавить документ</Link>
     </div>
     {!resource.data ? <Pending resource={resource} loading="Загружаем корпус…" /> : <>
@@ -179,7 +179,7 @@ export function DocumentForm({ edit = false }) {
     <Link className="back" to={edit ? '/documents/' + id : '/documents'}><ArrowLeft size={17} />{edit ? 'К документу' : 'Все документы'}</Link>
     <div className="page-heading">
       <h1>{edit ? 'Редактировать документ' : 'Добавить документ'}</h1>
-      <p>После сохранения «Свод» разделит текст на фрагменты и обновит поиск.</p>
+      <p>После сохранения RefLooma разделит текст на фрагменты и обновит поиск.</p>
     </div>
     {edit && !resource.data ? <Pending resource={resource} loading="Загружаем документ…" /> : <Editor key={id ?? 'new'} item={resource.data} />}
   </section>

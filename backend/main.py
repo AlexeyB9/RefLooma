@@ -16,7 +16,7 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(title="Свод API", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
+app = FastAPI(title="RefLooma API", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
 
 
 class DocumentInput(BaseModel):

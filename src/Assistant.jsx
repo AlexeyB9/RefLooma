@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Bookmark, BookOpen, CircleCheck } from 'lucide-react'
+import { AnswerText } from './AnswerText.jsx'
 import { api } from './api.js'
 
 const examples = {
@@ -10,22 +11,6 @@ const examples = {
 
 function scopeLabel(product, version) {
   return version === 'Актуальная справка' ? product : product + ' · ' + version
-}
-
-function AnswerText({ content, count, active, onCitation }) {
-  const parts = content.replace(/^#{1,4} +/gm, '').split(/(\[\d+\]|\*\*[^*\n]+\*\*)/g)
-  return <div className="answer-text">
-    {parts.map((part, index) => {
-      if (part.startsWith('**') && part.endsWith('**')) return <strong key={index}>{part.slice(2, -2)}</strong>
-      const citation = /^\[(\d+)\]$/.exec(part)
-      if (citation && Number(citation[1]) <= count && Number(citation[1]) > 0) {
-        const number = Number(citation[1])
-        return <button key={index} type="button" className="citation" aria-label={'Показать источник ' + number}
-          aria-pressed={active === number - 1} onClick={() => onCitation(number - 1)}>{number}</button>
-      }
-      return <span key={index}>{part}</span>
-    })}
-  </div>
 }
 
 export function Assistant({ workspace, setWorkspace, cloud, user }) {
@@ -38,7 +23,7 @@ export function Assistant({ workspace, setWorkspace, cloud, user }) {
   const [saving, setSaving] = useState(false)
   const controller = useRef(null)
   const textarea = useRef(null)
-  const evidence = useRef(null)
+  const excerpt = useRef(null)
   const sources = result?.sources ?? []
   const source = sources[selected]
   const scopes = [...new Set(corpus.map(item => JSON.stringify([item.product, item.version])))]
@@ -81,7 +66,10 @@ export function Assistant({ workspace, setWorkspace, cloud, user }) {
   function chooseSource(index, scroll) {
     setSelected(index)
     if (scroll && window.matchMedia('(max-width: 860px)').matches) {
-      evidence.current?.scrollIntoView({ block: 'start' })
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      requestAnimationFrame(() => excerpt.current?.scrollIntoView({
+        block: 'start', behavior: reduceMotion ? 'instant' : 'smooth',
+      }))
     }
   }
 
@@ -153,7 +141,10 @@ export function Assistant({ workspace, setWorkspace, cloud, user }) {
               {result.status !== 'insufficient' && <span>{sources.length} {sources.length === 1 ? 'источник' : 'источника'}</span>}
             </div>
             <p className="question-copy">{result.question}</p>
-            <AnswerText content={result.answer} count={sources.length} active={selected} onCitation={index => chooseSource(index, true)} />
+            <AnswerText content={result.answer} sourceCount={sources.length} renderCitation={number =>
+              <button type="button" className="citation" aria-label={'Показать источник ' + number}
+                aria-pressed={selected === number - 1} onClick={() => chooseSource(number - 1, true)}>{number}</button>
+            } />
             {result.status !== 'insufficient' && <div className="answer-actions">
               {user ? <button className="button secondary" type="button" disabled={saving || saved === result} onClick={save}>
                 {saved === result ? <CircleCheck size={17} /> : <Bookmark size={17} />}
@@ -162,19 +153,19 @@ export function Assistant({ workspace, setWorkspace, cloud, user }) {
             </div>}
           </article>}
         </div>
-        <aside className="source-panel" ref={evidence} aria-labelledby="evidence-title">
+        <aside className="source-panel" aria-labelledby="evidence-title">
           <div className="source-header"><BookOpen size={19} aria-hidden="true" /><h2 id="evidence-title">Источники</h2></div>
           {source ? <>
             <ol className="source-list">
               {sources.map((item, index) => <li key={item.document_id}>
                 <button type="button" aria-pressed={index === selected} onClick={() => chooseSource(index, false)}>
-                  <span className="source-number">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="source-number">{index + 1}</span>
                   <span><strong>{item.title}</strong><small>{scopeLabel(item.product, item.version)}</small></span>
                   <ArrowDownRight size={16} aria-hidden="true" />
                 </button>
               </li>)}
             </ol>
-            <div key={source.document_id} className="source-excerpt" aria-live="polite">
+            <div key={source.document_id} ref={excerpt} className="source-excerpt" aria-live="polite">
               <h3>Фрагмент {selected + 1}</h3>
               <p>{source.excerpt}</p>
               <div className="excerpt-links">

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Bookmark, Trash2 } from 'lucide-react'
+import { AnswerText } from './AnswerText.jsx'
 
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium' })
 const authMessages = {
@@ -46,7 +47,7 @@ export function Account({ cloud, user, authReady, register = false }) {
   if (user) return <Navigate to={returnTo} replace />
   return <section className="account-page">
     <div className="page-heading">
-      <h1>{register ? 'Создать аккаунт' : 'Вход в «Свод»'}</h1>
+      <h1>{register ? 'Создать аккаунт' : 'Вход в RefLooma'}</h1>
       <p>Сохраняйте ответы и возвращайтесь к исходным фрагментам с другого устройства.</p>
     </div>
     <form className="account-form" onSubmit={submit} aria-busy={busy}>
@@ -125,10 +126,16 @@ export function Journal({ cloud, user, authReady }) {
         {items.map(item => <li key={item.id}>
           <details>
             <summary><strong>{item.question}</strong><time dateTime={item.created_at}>{dateFormat.format(new Date(item.created_at))}</time></summary>
-            <p className="answer-text">{item.answer}</p>
-            <ol className="journal-sources">{item.sources.map((source, i) => <li key={i}>
+            <AnswerText content={item.answer} sourceCount={item.sources.length} renderCitation={number =>
+              <a className="citation" href={`#saved-source-${item.id}-${number}`}
+                aria-label={'Показать источник ' + number}>{number}</a>
+            } />
+            <ol className="journal-sources" aria-label="Источники ответа">{item.sources.map((source, index) => <li
+              key={index} id={`saved-source-${item.id}-${index + 1}`}>
+              <h3>{typeof source?.title === 'string' ? source.title : 'Источник ' + (index + 1)}</h3>
+              {typeof source?.excerpt === 'string' && <p>{source.excerpt}</p>}
               {typeof source?.url === 'string' && /^https?:\/\//i.test(source.url) &&
-                <a href={source.url} target="_blank" rel="noreferrer">{source.title} <ArrowUpRight size={14} /></a>}
+                <a href={source.url} target="_blank" rel="noreferrer">Первоисточник <ArrowUpRight size={14} aria-hidden="true" /></a>}
             </li>)}</ol>
             {deleting === item.id ? <div className="reader-actions">
               <button className="button secondary" type="button" disabled={pending} onClick={() => setDeleting('')}>Отмена</button>

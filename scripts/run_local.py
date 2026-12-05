@@ -18,7 +18,7 @@ def main():
     runtime = ROOT / ".runtime" / "llama" / "llama-server.exe"
     weights = MODEL_DIR / "qwen-1.5b-q4.gguf"
     if in_use(8787) or in_use(8898):
-        sys.exit("Порты 8787 и 8898 уже заняты. Проверьте другой запущенный экземпляр «Свода».")
+        sys.exit("Порты 8787 и 8898 уже заняты. Проверьте другой запущенный экземпляр RefLooma.")
     if not (ROOT / "dist" / "index.html").is_file():
         sys.exit("Соберите интерфейс командой npm.cmd run build.")
     if not runtime.is_file() or not weights.is_file():
@@ -32,7 +32,7 @@ def main():
             cwd=runtime.parent, stdout=log, stderr=log, creationflags=CREATE_NO_WINDOW,
         )
         try:
-            print("Свод · http://127.0.0.1:8787", flush=True)
+            print("RefLooma · http://127.0.0.1:8787", flush=True)
             uvicorn.run("backend.main:app", host="127.0.0.1", port=8787)
         finally:
             process.terminate()

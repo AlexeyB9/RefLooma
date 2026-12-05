@@ -49,8 +49,10 @@ export default function App({ cloud }) {
       <a href="#main" className="skip">Перейти к содержимому</a>
       <header className="topbar">
         <div className="shell topbar-inner">
-          <Link className="wordmark" to="/" aria-label="Свод — на главную"><span>Свод</span><i aria-hidden="true" /></Link>
-          <nav aria-label="Разделы «Свода»">
+          <Link className="wordmark" to="/" aria-label="RefLooma — на главную">
+            <span className="brand-mark" aria-hidden="true" />RefLooma
+          </Link>
+          <nav aria-label="Разделы RefLooma">
             {navigation.map(({ to, label, icon: Icon }) => (
               <NavLink key={to} to={to} end={to === '/'}>
                 <Icon size={16} aria-hidden="true" /><span>{label}</span>

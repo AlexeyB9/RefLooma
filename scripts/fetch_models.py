@@ -1,4 +1,4 @@
-"""Install the pinned local inference runtime and weights for Svod."""
+"""Install the pinned local inference runtime and weights for RefLooma."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -43,7 +43,7 @@ def install(root, spec):
                 return
     print("Downloading", relative, flush=True)
     offset = pending.stat().st_size if pending.exists() else 0
-    headers = {"User-Agent": "Svod-setup/1.0"}
+    headers = {"User-Agent": "RefLooma-setup/1.0"}
     if offset:
         headers["Range"] = f"bytes={offset}-"
     with urlopen(Request(url, headers=headers), timeout=90) as response:
