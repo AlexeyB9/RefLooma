@@ -91,7 +91,7 @@ export function Assistant({ workspace, setWorkspace, cloud, user }) {
     setError('')
     try {
       const { question: query, answer, sources: citations, mode: answerMode } = result
-      const { error: issue } = await cloud.from('svod_saved_answers')
+      const { error: issue } = await cloud.from('saved_answers')
         .insert({ question: query, answer, sources: citations, mode: answerMode })
       if (issue) throw issue
       setSaved(result)

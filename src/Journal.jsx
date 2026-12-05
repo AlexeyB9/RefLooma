@@ -7,7 +7,7 @@ const authMessages = {
   invalid_credentials: 'Проверьте почту и пароль.',
   email_not_confirmed: 'Подтвердите почту по ссылке из письма.',
   weak_password: 'Выберите более надёжный пароль.',
-  email_address_not_authorized: 'Используйте почту, которая входит в команду проекта Supabase.',
+  email_address_not_authorized: 'Регистрация по этому адресу недоступна. Используйте почту участника проекта.',
   over_email_send_rate_limit: 'Слишком много запросов на письмо. Попробуйте позже.',
 }
 
@@ -79,7 +79,7 @@ export function Journal({ cloud, user, authReady }) {
   useEffect(() => {
     if (!cloud || !uid) return
     const controller = new AbortController()
-    cloud.from('svod_saved_answers').select('id,question,answer,sources,created_at')
+    cloud.from('saved_answers').select('id,question,answer,sources,created_at')
       .order('created_at', { ascending: false }).abortSignal(controller.signal).then(({ data, error: issue }) => {
         if (controller.signal.aborted) return
         if (issue) setError('Не удалось открыть журнал. Повторите загрузку.')
@@ -92,9 +92,11 @@ export function Journal({ cloud, user, authReady }) {
     setPending(true)
     setError('')
     try {
-      const { error: issue } = await cloud.from('svod_saved_answers').delete().eq('id', id)
+      const { error: issue } = await cloud.from('saved_answers').delete().eq('id', id)
       if (issue) throw issue
-      setList(current => ({ ...current, data: current.data.filter(item => item.id !== id) }))
+      setList(current => current?.uid === uid
+        ? { uid, data: current.data.filter(item => item.id !== id) }
+        : current)
       setDeleting('')
     } catch {
       setError('Не удалось удалить ответ. Повторите попытку.')

@@ -14,7 +14,7 @@ async function connectCloud() {
   const { cloud } = await api('/config', { signal: AbortSignal.timeout(4000) })
   if (!cloud) return null
   const { createClient } = await import('@supabase/supabase-js')
-  return createClient(cloud.url, cloud.publishableKey, { auth: { storageKey: 'svod-auth-v1' } })
+  return createClient(cloud.url, cloud.publishableKey)
 }
 
 connectCloud().catch(() => null).then(cloud => {
