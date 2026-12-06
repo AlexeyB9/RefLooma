@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowDownRight, ArrowLeft, ArrowUpRight, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { api } from './api.js'
 
@@ -36,12 +36,25 @@ function Pending({ resource, loading }) {
 export function Library() {
   const resource = useResource('/documents')
   const [query, setQuery] = useState('')
-  const [scope, setScope] = useState('')
+  const [filters, setFilters] = useSearchParams()
+  const documents = resource.data ?? []
+  const products = [...new Set(documents.map(item => item.product))]
+  const scope = filters.get('product') ?? ''
+  const product = products.includes(scope) ? scope : ''
+  const versions = [...new Set(documents.filter(item => item.product === product).map(item => item.version))]
+  const requestedVersion = filters.get('version') ?? ''
+  const version = versions.includes(requestedVersion) ? requestedVersion : ''
   const parts = query.toLocaleLowerCase('ru').trim().split(/\s+/)
-  const items = (resource.data ?? []).filter(item =>
-    (!scope || scope === item.product) && parts.every(word =>
+  const items = documents.filter(item =>
+    (!product || product === item.product) && (!version || version === item.version) && parts.every(word =>
       (item.title + ' ' + item.tags + ' ' + item.product).toLocaleLowerCase('ru').includes(word)))
-  const products = [...new Set((resource.data ?? []).map(item => item.product))]
+
+  function filterBy(nextProduct, nextVersion = '') {
+    const next = new URLSearchParams()
+    if (nextProduct) next.set('product', nextProduct)
+    if (nextVersion) next.set('version', nextVersion)
+    setFilters(next, { replace: true })
+  }
 
   return <>
     <div className="page-heading heading-with-action">
@@ -53,11 +66,16 @@ export function Library() {
         <label className="search-field"><Search size={17} aria-hidden="true" />
           <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Название или термин" aria-label="Поиск по документам" />
         </label>
-        <select value={scope} onChange={event => setScope(event.target.value)} aria-label="Продукт в списке документов">
+        <select value={product} onChange={event => filterBy(event.target.value)} aria-label="Продукт в списке документов">
           <option value="">Все продукты</option>
           {products.map(product => <option key={product}>{product}</option>)}
         </select>
-        <span className="muted" role="status">Найдено {items.length} из {resource.data.length}</span>
+        {(version || versions.length > 1) && <select value={version}
+          onChange={event => filterBy(product, event.target.value)} aria-label="Версия в списке документов">
+          <option value="">Все версии</option>
+          {versions.map(item => <option key={item}>{item}</option>)}
+        </select>}
+        <span className="muted" role="status">Найдено {items.length} из {documents.length}</span>
       </div>
       {!items.length ? <p className="list-empty">{resource.data.length ? 'По этому запросу ничего не найдено.' : 'Корпус пока пуст. Добавьте первый документ.'}</p> :
         <ul className="library-list" aria-label="Документы корпуса">

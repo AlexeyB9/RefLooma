@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { BookOpen, Bookmark, LogOut, MessageSquare, Moon, Sun, UserRound } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Bookmark, LogOut, MessageSquare, Moon, Sun, UserRound } from 'lucide-react'
 import { Assistant } from './Assistant.jsx'
 import { DocumentDetail, DocumentForm, Library } from './Documents.jsx'
 import { Account, Journal } from './Journal.jsx'
@@ -108,6 +108,22 @@ export default function App({ cloud }) {
           <Route path="*" element={<><h1>Страница не найдена</h1><Link to="/">К помощнику</Link></>} />
         </Routes>
       </main>
+      <footer className="app-footer">
+        <div className="shell footer-inner">
+          <div className="footer-identity">
+            <Link to="/" className="footer-brand">RefLooma</Link>
+            <p>Помощник по технической документации</p>
+          </div>
+          <nav aria-label="Разделы в подвале">
+            <Link to="/documents">Документы</Link>
+            <Link to="/journal">Журнал</Link>
+          </nav>
+          <nav aria-label="Ресурсы проекта">
+            <a href="/api/docs" target="_blank" rel="noreferrer">Документация API <ArrowUpRight size={14} aria-hidden="true" /></a>
+            <a href="https://github.com/AlexeyB9/RefLooma" target="_blank" rel="noreferrer">Код на GitHub <ArrowUpRight size={14} aria-hidden="true" /></a>
+          </nav>
+        </div>
+      </footer>
     </>
   )
 }
