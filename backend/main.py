@@ -85,12 +85,12 @@ def ask(data: QuestionInput):
 @app.get("/{path:path}", include_in_schema=False)
 def frontend(path: str):
     root = ROOT / "dist"
+    index = root / "index.html"
     requested = (root / path).resolve()
     if path.startswith("api/") or not requested.is_relative_to(root):
         raise HTTPException(404)
-    if requested.is_file():
+    if requested.is_file() and requested != index:
         return FileResponse(requested)
-    index = root / "index.html"
     if not index.is_file():
         raise HTTPException(503, "Соберите интерфейс командой npm run build.")
-    return FileResponse(index)
+    return FileResponse(index, headers={"Cache-Control": "no-cache"})
