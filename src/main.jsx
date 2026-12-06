@@ -1,10 +1,10 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import '@fontsource-variable/golos-text/wght.css'
 import '@fontsource-variable/jetbrains-mono/wght.css'
 import { api } from './api.js'
 import App from './App.jsx'
+import './fonts.css'
 import './styles.css'
 
 const root = createRoot(document.getElementById('root'))

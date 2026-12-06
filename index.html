@@ -3,9 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f4ec" />
+    <meta name="theme-color" content="#edf3f7" />
     <meta name="description" content="RefLooma — помощник по технической документации PostgreSQL и VS Code." />
     <title>RefLooma · Техническая документация</title>
+    <script>
+      (() => {
+        let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        try {
+          const saved = localStorage.getItem('reflooma-theme')
+          if (saved === 'light' || saved === 'dark') theme = saved
+        } catch { /* Local storage can be disabled. */ }
+        document.documentElement.dataset.theme = theme
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

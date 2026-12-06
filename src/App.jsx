@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { BookOpen, Bookmark, LogOut, MessageSquare, UserRound } from 'lucide-react'
+import { BookOpen, Bookmark, LogOut, MessageSquare, Moon, Sun, UserRound } from 'lucide-react'
 import { Assistant } from './Assistant.jsx'
 import { DocumentDetail, DocumentForm, Library } from './Documents.jsx'
 import { Account, Journal } from './Journal.jsx'
@@ -12,12 +12,21 @@ const navigation = [
 ]
 
 export default function App({ cloud }) {
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? 'light')
   const [user, setUser] = useState(null)
   const [authReady, setAuthReady] = useState(!cloud)
   const [action, setAction] = useState('')
   const [workspace, setWorkspace] = useState({ question: '', scope: '', mode: 'answer', result: null })
   const mainRef = useRef(null)
   const { pathname } = useLocation()
+  const isDark = theme === 'dark'
+
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.dataset.theme = theme
+    const background = getComputedStyle(root).getPropertyValue('--paper').trim()
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background)
+  }, [theme])
 
   useEffect(() => {
     if (!cloud) return
@@ -32,6 +41,14 @@ export default function App({ cloud }) {
     mainRef.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
   }, [pathname])
+
+  function toggleTheme() {
+    const next = isDark ? 'light' : 'dark'
+    setTheme(next)
+    try {
+      localStorage.setItem('reflooma-theme', next)
+    } catch { /* The theme still applies for this page. */ }
+  }
 
   async function signOut() {
     setAction('pending')
@@ -59,16 +76,22 @@ export default function App({ cloud }) {
               </NavLink>
             ))}
           </nav>
-          <div className="account">
-            {!authReady ? <span className="muted" role="status">Проверяем вход…</span> : user ? (
-              <>
-                <span title={user.email}>{user.email}</span>
-                <button className="icon-button" type="button" onClick={signOut} disabled={action === 'pending'} aria-label="Выйти">
-                  <LogOut size={17} aria-hidden="true" />
-                </button>
-              </>
-            ) : <Link to="/login" state={{ returnTo: pathname }}><UserRound size={16} aria-hidden="true" />Войти</Link>}
-            {action && action !== 'pending' && <p className="error" role="alert">{action}</p>}
+          <div className="topbar-actions">
+            <button type="button" className="icon-button theme-toggle" aria-label="Тёмная тема"
+              aria-pressed={isDark} title={isDark ? 'Включить светлую тему' : 'Включить тёмную тему'} onClick={toggleTheme}>
+              {isDark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+            </button>
+            <div className="account">
+              {!authReady ? <span className="muted" role="status">Проверяем вход…</span> : user ? (
+                <>
+                  <span title={user.email}>{user.email}</span>
+                  <button className="icon-button" type="button" onClick={signOut} disabled={action === 'pending'} aria-label="Выйти">
+                    <LogOut size={17} aria-hidden="true" />
+                  </button>
+                </>
+              ) : <Link to="/login" state={{ returnTo: pathname }}><UserRound size={16} aria-hidden="true" />Войти</Link>}
+              {action && action !== 'pending' && <p className="error" role="alert">{action}</p>}
+            </div>
           </div>
         </div>
       </header>
